@@ -11,6 +11,7 @@ local vert_column = "80"
 local desc = require("user.utils").desc
 local cmd = require("user.utils").cmd
 local kkp_enabled = require("user.utils").kkp_enabled
+local is_input_valid = require("user.utils").is_input_valid
 local ifkkp = require("user.utils").ifkkp
 
 local function print_copy_cur_file()
@@ -145,6 +146,17 @@ local function selection_range(direction)
 	end
 end
 
+local function set_tab()
+	vim.ui.input({ prompt = "Tab size > " }, function(input)
+		if is_input_valid(input, { only_number = true }) then
+			local tabsize = tonumber(input)
+			vim.opt.shiftwidth = tabsize
+			vim.opt.softtabstop = tabsize
+			vim.opt.tabstop = tabsize
+		end
+	end)
+end
+
 -- _Window
 vim.keymap.set("n", "<C-h>", "<C-w>h", desc("Move to left window"))
 vim.keymap.set("n", "<C-j>", "<C-w>j", desc("Move to below window"))
@@ -180,12 +192,14 @@ vim.keymap.set("n", "<leader>qlo", cmd("lopen"), desc("Loclist open"))
 vim.keymap.set("n", "<leader>qlc", cmd("lclose"), desc("Loclist close"))
 vim.keymap.set("n", "<leader>dt", diff_this, desc("Diff this"))
 vim.keymap.set("n", "<leader>do", diff_off, desc("Diff off"))
+vim.keymap.set("n", "<leader>st", set_tab, desc("Set tab size"))
 vim.keymap.set({ "n", "v" }, "<C-space>", selection_range(1), desc("Select outer node"))
 vim.keymap.set({ "n", "v" }, "<leader>dp", ":diffput<CR>", desc("Diff put"))
 vim.keymap.set({ "n", "v" }, "<leader>dg", ":diffget<CR>", desc("Diff get"))
 
 -- _Navigation
 vim.keymap.set("n", "<leader>bs", "<C-^>", desc("Buffer switching"))
+vim.keymap.set("n", "<C-n>", "<C-^>", desc("Buffer switching"))
 vim.keymap.set("n", "<M-e>", "<C-^>", desc("Buffer switching"))
 
 -- _Toggle_option
@@ -203,6 +217,11 @@ vim.keymap.set(
 	desc("Toggle nrformats alpha")
 )
 vim.keymap.set("n", "<M-z>", toggle_opt("wrap"), desc("Toggle wrap"))
+vim.keymap.set("n", "<leader>tb", function()
+	local allow = not vim.g.allow_large_files
+	vim.g.allow_large_files = allow
+	vim.notify((allow and "Allow" or "Disallow") .. " large files")
+end, desc("Toggle allow large files"))
 
 -- _Text
 vim.keymap.set("i", ifkkp("<C-BS>", "<C-H>"), "<C-w>", desc("Delete previous word"))

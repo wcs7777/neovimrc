@@ -1,3 +1,4 @@
+local is_input_valid = require("user.utils").is_input_valid
 -- local vertical_bar = '┃'
 local vertical_bar = "│"
 
@@ -26,6 +27,22 @@ return {
 				}
 			end
 
+			local function git_diffthis(commit)
+				gitsigns.diffthis(commit, { split = "belowright" })
+			end
+
+			local function async_diffoff()
+				vim.api.nvim_create_autocmd("OptionSet", {
+					pattern = "diff",
+					once = true,
+					callback = function()
+						vim.schedule(function()
+							vim.cmd("diffoff!")
+						end)
+					end,
+				})
+			end
+
 			-- Navigation
 			vim.keymap.set("n", "]c", function()
 				if vim.wo.diff then
@@ -44,10 +61,18 @@ return {
 			end, desc("Previous chunk"))
 
 			vim.keymap.set("n", "<leader>gb", function()
-				vim.cmd("topleft vsplit")
-				gitsigns.show()
-				vim.api.nvim_set_option_value("modifiable", false, { buf = 0 })
-			end, desc("Git show base"))
+				async_diffoff()
+				git_diffthis(nil)
+			end, desc("Git HEAD version of file"))
+
+			vim.keymap.set("n", "<leader>gB", function()
+				vim.ui.input({ prompt = "Commit > " }, function(input)
+					if is_input_valid(input) then
+						async_diffoff()
+						git_diffthis(input)
+					end
+				end)
+			end, desc("Git commit version of file"))
 
 			-- Actions
 			vim.keymap.set("n", "<leader>gh", gitsigns.stage_hunk, desc("Git stage hunk"))
@@ -58,8 +83,15 @@ return {
 			vim.keymap.set("n", "<leader>gi", gitsigns.reset_buffer_index, desc("Reset buffer stage"))
 			vim.keymap.set("n", "<leader>gp", gitsigns.preview_hunk, desc("Preview hunk"))
 			vim.keymap.set("n", "<leader>gd", function()
-				gitsigns.diffthis(nil, { vertical = true, split = "botright" })
+				git_diffthis(nil)
 			end, desc("Git diffthis"))
+			vim.keymap.set("n", "<leader>gD", function()
+				vim.ui.input({ prompt = "Commit > " }, function(input)
+					if is_input_valid(input) then
+						git_diffthis(input)
+					end
+				end)
+			end, desc("Git diffthis commit"))
 			vim.keymap.set("n", "<leader>ga", function()
 				gitsigns.setqflist("all")
 			end, desc("Git list all changes"))

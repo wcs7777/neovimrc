@@ -1,5 +1,6 @@
 vim.g.maplocalleader = " "
 vim.g.mapleader = " "
+vim.g.allow_large_files = false
 
 local tabsize = 4
 

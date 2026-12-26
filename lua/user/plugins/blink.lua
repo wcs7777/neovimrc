@@ -1,4 +1,5 @@
 local desc = require("user.utils").desc
+local is_input_valid = require("user.utils").is_input_valid
 local auto_show = true
 local auto_show_delay_ms_enabled = 250
 local auto_show_delay_ms = 0
@@ -87,11 +88,14 @@ return {
 		local function change_autoshow_delay()
 			vim.ui.input({
 				prompt = "Blink delay ms: ",
-				default = auto_show_delay_ms_enabled,
+				default = tostring(auto_show_delay_ms_enabled),
 			}, function(input)
-				auto_show_delay_ms_enabled = input or auto_show_delay_ms_enabled
-				auto_show_delay_ms = auto_show_delay_ms_enabled
-				vim.notify("Blink autoshow delay changed to " .. auto_show_delay_ms_enabled)
+				if is_input_valid(input, { only_number = true }) then
+					input = tonumber(input)
+					auto_show_delay_ms_enabled = input or auto_show_delay_ms_enabled
+					auto_show_delay_ms = auto_show_delay_ms_enabled
+					vim.notify("Blink autoshow delay changed to " .. auto_show_delay_ms_enabled)
+				end
 			end)
 		end
 

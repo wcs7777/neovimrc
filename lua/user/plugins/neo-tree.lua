@@ -1,6 +1,20 @@
 local desc = require("user.utils").desc
 local cmd = require("user.utils").cmd
 
+local trash_history = {}
+
+-- Helper to move to trash and record the original path
+local function move_to_trash(path)
+	local real_path = vim.uv.fs_realpath(path) or path
+	local out = vim.fn.system({ "trash-put", real_path })
+	if vim.v.shell_error ~= 0 then
+		vim.notify("Trash failed: " .. out, vim.log.levels.ERROR)
+		return false
+	end
+	table.insert(trash_history, real_path)
+	return true
+end
+
 return {
 	"nvim-neo-tree/neo-tree.nvim",
 	branch = "v3.x",
@@ -32,7 +46,8 @@ return {
 				["Z"] = "expand_all_nodes",
 				["h"] = "go_up",
 				["l"] = "go_down",
-				["d"] = "trash",
+				["d"] = "trash_put",
+				["u"] = "trash_undo",
 				["T"] = "delete",
 			},
 		},
@@ -41,40 +56,48 @@ return {
 			focus_buffers = cmd("Neotree focus buffers left"),
 			focus_git_status = cmd("Neotree focus git_status left"),
 			focus_document_symbols = cmd("Neotree focus document_symbols left"),
-			trash = function(state)
+			trash_put = function(state)
 				local inputs = require("neo-tree.ui.inputs")
 				local node = state.tree:get_node()
-				if node.type == "message" then
-					return
-				end
 				local _, name = require("neo-tree.utils").split_path(node.path)
-				local msg = string.format("Are you sure you want to trash '%s'?", name)
-				inputs.confirm(msg, function(confirmed)
+				inputs.confirm(string.format("Trash '%s'?", name), function(confirmed)
 					if not confirmed then
 						return
 					end
-					vim.cmd("silent !trash-put " .. node.path)
-					require("neo-tree.sources.manager").refresh(state)
+					if move_to_trash(node.path) then
+						require("neo-tree.sources.manager").refresh(state.name)
+					end
 				end)
 			end,
-			trash_visual = function(state, selected_nodes)
+			trash_put_visual = function(state, selected_nodes)
 				local inputs = require("neo-tree.ui.inputs")
-				local paths_to_trash = {}
-				for _, node in ipairs(selected_nodes) do
-					if node.type ~= "message" then
-						table.insert(paths_to_trash, node.path)
-					end
-				end
-				local msg = "Are you sure you want to trash " .. #paths_to_trash .. " items?"
-				inputs.confirm(msg, function(confirmed)
+				inputs.confirm(string.format("Trash %d selected items?", #selected_nodes), function(confirmed)
 					if not confirmed then
 						return
 					end
-					for _, path in ipairs(paths_to_trash) do
-						vim.cmd("silent !trash-put " .. path)
+					for _, node in ipairs(selected_nodes) do
+						move_to_trash(node.path)
 					end
-					require("neo-tree.sources.manager").refresh(state)
+					require("neo-tree.sources.manager").refresh(state.name)
 				end)
+			end,
+			trash_undo = function(state)
+				local last_path = table.remove(trash_history)
+				if not last_path then
+					vim.notify("Nothing to undo in trash history", vim.log.levels.INFO)
+					return
+				end
+				-- Pass "0\n" to trash-restore filtered to the exact file path
+				local out = vim.fn.system({ "trash-restore", last_path }, "0\n")
+				if vim.v.shell_error ~= 0 then
+					-- Put it back in history if restore failed
+					table.insert(trash_history, last_path)
+					vim.notify("Undo failed: " .. out, vim.log.levels.ERROR)
+					return
+				end
+				local _, name = require("neo-tree.utils").split_path(last_path)
+				vim.notify(string.format("Restored '%s'", name), vim.log.levels.INFO)
+				require("neo-tree.sources.manager").refresh(state.name)
 			end,
 			go_up = function(state)
 				local node = state.tree:get_node()

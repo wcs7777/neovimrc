@@ -19,6 +19,10 @@ return {
 
 		grapple.setup(opts)
 
+		local function statusline()
+			print(grapple.statusline())
+		end
+
 		local function next()
 			if trouble.is_open() then
 				trouble.next({ jump = true })
@@ -44,6 +48,7 @@ return {
 					end
 				else
 					grapple.cycle_tags("next")
+					statusline()
 				end
 			end
 			vim.cmd("normal! zz")
@@ -74,6 +79,7 @@ return {
 					end
 				else
 					grapple.cycle_tags("prev")
+					statusline()
 				end
 			end
 			vim.cmd("normal! zz")
@@ -190,45 +196,44 @@ return {
 			})
 		end
 
-		vim.keymap.set("n", "<M-1>", function()
-			grapple.select({ index = 1 })
-		end, desc("Grapple file 1"))
-		vim.keymap.set("n", "<M-2>", function()
-			grapple.cycle_tags("next", { index = 1 })
-		end, desc("Grapple file 2"))
-		vim.keymap.set("n", "<M-3>", function()
-			grapple.cycle_tags("next", { index = 2 })
-		end, desc("Grapple file 3"))
-		vim.keymap.set("n", "<M-4>", function()
-			grapple.cycle_tags("next", { index = 3 })
-		end, desc("Grapple file 4"))
-		vim.keymap.set("n", "<M-5>", function()
-			grapple.cycle_tags("next", { index = 4 })
-		end, desc("Grapple file 5"))
-		vim.keymap.set("n", "<leader>hp", function()
-			grapple.tag({ index = 1 })
-		end, desc("Grapple prepend file"))
-		vim.keymap.set("n", "<leader>h1", function()
-			grapple.tag({ index = 1 })
-		end, desc("Grapple add file index 1"))
-		vim.keymap.set("n", "<leader>h2", function()
-			grapple.tag({ index = 2 })
-		end, desc("Grapple add file index 2"))
-		vim.keymap.set("n", "<leader>h3", function()
-			grapple.tag({ index = 3 })
-		end, desc("Grapple add file index 3"))
-		vim.keymap.set("n", "<leader>h4", function()
-			grapple.tag({ index = 4 })
-		end, desc("Grapple add file index 4"))
-		vim.keymap.set("n", "<leader>h5", function()
-			grapple.tag({ index = 5 })
-		end, desc("Grapple add file index 5"))
-		vim.keymap.set("n", "<leader>ha", function()
+		---@param index number
+		local function set_cycle(index)
+			if 0 < index and index < 9 then
+				vim.keymap.set("n", "<M-" .. index .. ">", function()
+					grapple.cycle_tags("prev", { index = index + 1 })
+					statusline()
+				end, desc("Grapple file " .. index))
+			elseif index == 1 then
+				vim.keymap.set("n", "<M-1>", function()
+					grapple.select({ index = 1 })
+					statusline()
+				end, desc("Grapple first files"))
+			end
+		end
+
+		local function append()
 			grapple.tag()
-		end, desc("Grapple append file"))
-		vim.keymap.set("n", "<leader>he", function()
-			grapple.toggle_tags()
-		end, desc("Grapple edit list"))
+			statusline()
+		end
+
+		local function prepend()
+			grapple.tag({ index = 1 })
+			statusline()
+		end
+
+		set_cycle(1)
+		set_cycle(2)
+		set_cycle(3)
+		set_cycle(4)
+		set_cycle(5)
+		set_cycle(6)
+		set_cycle(7)
+		set_cycle(8)
+		vim.keymap.set("n", "<leader>hp", prepend, desc("Grapple prepend file"))
+		vim.keymap.set("n", "<M-0>", prepend, desc("Grapple prepend file"))
+		vim.keymap.set("n", "<leader>ha", append, desc("Grapple append file"))
+		vim.keymap.set("n", "<M-9>", append, desc("Grapple append file"))
+		vim.keymap.set("n", "<leader>he", grapple.toggle_tags, desc("Grapple edit list"))
 		vim.keymap.set("n", "<leader>hq", grapple_to_quickfix, desc("Grapple to quickfix"))
 		vim.keymap.set("n", "<leader>ph", pick_tags, desc("Grapple tags via Snacks picker"))
 		vim.keymap.set("n", "<M-n>", next, desc("Grapple next file"))

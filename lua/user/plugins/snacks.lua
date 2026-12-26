@@ -1,9 +1,19 @@
+local is_input_valid = require("user.utils").is_input_valid
+
 local function grep_word_strictly()
-	Snacks.picker.grep_word({
-		regex = true,
+	Snacks.picker.grep({
 		search = function(picker)
-			return "\\b" .. picker:word() .. "\\b"
+			local word = picker:word()
+			if string.match(word, "^%a") then
+				word = "\\b" .. word
+			end
+			if string.match(word, "%a$") then
+				word = word .. "\\b"
+			end
+			return word
 		end,
+		regex = true,
+		live = false,
 	})
 end
 
@@ -145,23 +155,49 @@ return {
 		{
 			"<leader>si",
 			function()
-				Snacks.picker.grep()
+				Snacks.picker.grep({ regex = true })
+			end,
+			desc = "Grep regex",
+		},
+		{
+			"<leader>sr",
+			function()
+				Snacks.picker.grep({ regex = false })
 			end,
 			desc = "Grep",
 		},
 		{
 			"<leader>sg",
 			function()
-				Snacks.picker.grep_word({ search = vim.fn.input("Grep > ") })
+				vim.ui.input({ prompt = "Grep > " }, function(input)
+					if is_input_valid(input) then
+						Snacks.picker.grep({ search = input, regex = false, live = false })
+					end
+				end)
 			end,
 			desc = "Grep search",
 		},
 		{
-			"<leader>sr",
+			"<leader>sg",
 			function()
-				Snacks.picker.grep_word({ regex = true, search = vim.fn.input("Regex Grep > ") })
+				vim.ui.input({ prompt = "Grep > " }, function(input)
+					if is_input_valid(input) then
+						Snacks.picker.grep({ search = input, regex = false, live = false })
+					end
+				end)
 			end,
 			desc = "Grep search",
+		},
+		{
+			"<leader>sh",
+			function()
+				vim.ui.input({ prompt = "Grep regex > " }, function(input)
+					if is_input_valid(input) then
+						Snacks.picker.grep({ search = input, regex = true, live = false })
+					end
+				end)
+			end,
+			desc = "Grep search regex",
 		},
 		{ "<leader>ss", grep_word_strictly, desc = "Grep search word strictly", mode = { "n", "x" } },
 		{ "\\", grep_word_strictly, desc = "Grep search word strictly", mode = { "n", "x" } },
