@@ -46,7 +46,7 @@ local function search_multicursor()
 	vim.bo.follow = follow
 end
 
----@param direction "k"|"j"|"n"|"N"
+---@param direction "k"|"j"
 local function line_add_cursor(direction)
 	return function()
 		if not has_extmarks() then
@@ -54,6 +54,14 @@ local function line_add_cursor(direction)
 		end
 		vim.cmd.normal({ direction .. "Q", bang = true })
 		vim.bo.follow = true
+	end
+end
+
+---@param direction "n"|"N"
+local function search_add_cursor(direction)
+	return function()
+		vim.cmd.normal({ "Q" .. direction, bang = true })
+		vim.bo.follow = false
 	end
 end
 
@@ -110,8 +118,8 @@ end
 
 vim.keymap.set("n", "<C-Up>", line_add_cursor("k"), desc("Multicursor add above"))
 vim.keymap.set("n", "<C-Down>", line_add_cursor("j"), desc("Multicursor add below"))
-vim.keymap.set("n", "<M-Up>", line_add_cursor("N"), desc("Multicursor add previous match"))
-vim.keymap.set("n", "<M-Down>", line_add_cursor("n"), desc("Multicursor add next match"))
+vim.keymap.set("n", "<M-Up>", search_add_cursor("N"), desc("Multicursor add previous match"))
+vim.keymap.set("n", "<M-Down>", search_add_cursor("n"), desc("Multicursor add next match"))
 
 keymap_manager:add_layer(function(set)
 	set("n", "/", search_multicursor, desc("Multicursor search forward"))
