@@ -199,7 +199,7 @@ vim.keymap.set({ "n", "v" }, "<leader>dg", ":diffget<CR>", desc("Diff get"))
 
 -- _Navigation
 vim.keymap.set("n", "<leader>bs", "<C-^>", desc("Buffer switching"))
-vim.keymap.set("n", "<C-n>", "<C-^>", desc("Buffer switching"))
+vim.keymap.set("n", "<C-y>", "<C-^>", desc("Buffer switching"))
 vim.keymap.set("n", "<M-e>", "<C-^>", desc("Buffer switching"))
 
 -- _Toggle_option
