@@ -3,7 +3,7 @@ local desc = require("user.utils").desc
 return {
 	"jake-stewart/multicursor.nvim",
 	branch = "1.0",
-	enabled = true,
+	enabled = false,
 	config = function()
 		local mc = require("multicursor-nvim")
 		mc.setup()

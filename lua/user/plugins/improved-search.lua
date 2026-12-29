@@ -10,6 +10,7 @@ return {
 		search.setup(opts)
 		vim.keymap.set("v", "|", search.in_place_strict, desc("Search selected text strictly"))
 		vim.keymap.set("v", "!", search.in_place, desc("Search selected text"))
+		vim.keymap.set("n", "<leader>^", "/^.\\{-}\\zs", { desc = "Search first match per line" })
 		vim.keymap.set("n", "!", search.current_word, desc("Search current word without moving"))
 	end,
 }

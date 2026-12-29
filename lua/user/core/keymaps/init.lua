@@ -43,7 +43,7 @@ local function yank_all(register)
 	local regname = register and register or '"'
 	return function()
 		local pos = vim.api.nvim_win_get_cursor(0)
-		vim.cmd('normal! ggVG"' .. regname .. "y")
+		vim.cmd('normal! val"' .. regname .. "y")
 		vim.api.nvim_win_set_cursor(0, pos)
 	end
 end
@@ -228,9 +228,9 @@ vim.keymap.set("i", ifkkp("<C-BS>", "<C-H>"), "<C-w>", desc("Delete previous wor
 vim.keymap.set("i", "<C-Del>", "<C-o>dW", desc("Delete next word"))
 vim.keymap.set({ "n", "v" }, "<leader>sp", '"+p', desc("Paste system register"))
 vim.keymap.set("v", "<leader>sy", '"+y', desc("Yank to system register"))
-vim.keymap.set("n", "<leader>asp", 'ggVG"+p', desc("Replace all with system register"))
+vim.keymap.set("n", "<leader>asp", 'val"+p', desc("Replace all with system register"))
 vim.keymap.set("n", "<leader>asy", yank_all("+"), desc("Yank all to system register"))
-vim.keymap.set({ "n", "v" }, "<leader>ap", "ggVGp", desc("Replace all with default register"))
+vim.keymap.set({ "n", "v" }, "<leader>ap", "valp", desc("Replace all with default register"))
 vim.keymap.set("n", "<leader>ay", yank_all('"'), desc("Yank all to default register"))
 vim.keymap.set("n", "<leader>O", "o<Esc>O", desc("Insertion mode with blank line above and below"))
 vim.keymap.set("n", "<leader>k", insert_blank_lines_below, desc("Insert blank lines below"))
@@ -252,3 +252,7 @@ vim.keymap.set("n", "<M-k>", [[:m -2<CR>=0]], desc("Move line up"))
 vim.keymap.set("n", "<M-j>", [[:m +1<CR>=0]], desc("Move line down"))
 vim.keymap.set("v", "<M-k>", [[:m '<-2<CR>gv=gv]], desc("Move selection up"))
 vim.keymap.set("v", "<M-j>", [[:m '>+1<CR>gv=gv]], desc("Move selection down"))
+
+if vim.fn.has("nvim-0.13") then
+	require("user.core.keymaps.multicursor")
+end

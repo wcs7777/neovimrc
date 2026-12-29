@@ -9,7 +9,7 @@ vim.opt.colorcolumn = { "" }
 vim.opt.completeopt = { "menuone", "noselect" }
 vim.opt.cursorline = true
 vim.opt.cursorlineopt = { "number" }
-vim.opt.expandtab = false
+vim.opt.expandtab = true
 vim.opt.formatoptions:remove({ "c", "r", "o" })
 vim.opt.guicursor = { "a:block", "i-r:blinkon500-blinkoff500", "o:hor50" }
 vim.opt.hlsearch = false

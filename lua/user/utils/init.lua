@@ -73,4 +73,6 @@ function M.is_input_valid(input, opts)
 	return false
 end
 
+M.keymap_manager = require("user.utils.keymap_manager")
+
 return M
