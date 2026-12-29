@@ -29,8 +29,8 @@ local function search_multicursor()
 	if pattern == "" then
 		return
 	end
-	local follow = vim.opt.follow
-	vim.opt.follow = false
+	local follow = vim.bo.follow
+	vim.bo.follow = false
 	vim.fn.setreg("/", pattern)
 	for _, mark in ipairs(marks) do
 		local id, row, col = unpack(mark)
@@ -43,17 +43,17 @@ local function search_multicursor()
 		end
 	end
 	vim.cmd.normal({ "]C", bang = true })
-	vim.opt.follow = follow
+	vim.bo.follow = follow
 end
 
----@param direction "k"|"j"
+---@param direction "k"|"j"|"n"|"N"
 local function line_add_cursor(direction)
 	return function()
 		if not has_extmarks() then
 			vim.cmd.normal({ "Q", bang = true })
 		end
 		vim.cmd.normal({ direction .. "Q", bang = true })
-		vim.opt.follow = true
+		vim.bo.follow = true
 	end
 end
 
@@ -110,6 +110,8 @@ end
 
 vim.keymap.set("n", "<C-Up>", line_add_cursor("k"), desc("Multicursor add above"))
 vim.keymap.set("n", "<C-Down>", line_add_cursor("j"), desc("Multicursor add below"))
+vim.keymap.set("n", "<M-Up>", line_add_cursor("N"), desc("Multicursor add previous match"))
+vim.keymap.set("n", "<M-Down>", line_add_cursor("n"), desc("Multicursor add next match"))
 
 keymap_manager:add_layer(function(set)
 	set("n", "/", search_multicursor, desc("Multicursor search forward"))
